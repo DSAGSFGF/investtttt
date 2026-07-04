@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>갈마증권</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">24H Virtual Exchange</p>
+          <h1>갈마증권</h1>
+        </div>
+        <div class="auth-actions">
+          <span id="sessionName" class="session-name"></span>
+          <button id="configBtn" class="icon-btn" title="Supabase 설정">⚙</button>
+          <button id="logoutBtn" class="ghost hidden">나가기</button>
+        </div>
+      </header>
+
+      <main>
+        <section id="setupPanel" class="panel setup-panel">
+          <h2>Supabase 연결</h2>
+          <p>운영자는 <code>app.js</code> 맨 위에 Project URL과 anon key를 한 번만 넣으면 됩니다. 이 화면은 설정이 비어 있을 때만 보입니다.</p>
+          <label>Project URL <input id="supabaseUrl" placeholder="https://xxxx.supabase.co" /></label>
+          <label>Anon Key <input id="supabaseKey" placeholder="eyJ..." /></label>
+          <button id="saveConfigBtn">설정 저장</button>
+        </section>
+
+        <section id="loginPanel" class="panel login-panel hidden">
+          <h2>닉네임 입장</h2>
+          <p>이름은 중복될 수 없고, 한 기기당 하나의 닉네임만 만들 수 있습니다. 닉네임 <strong>키요</strong>는 관리자입니다.</p>
+          <div class="inline-form">
+            <input id="nicknameInput" maxlength="12" placeholder="닉네임" />
+            <button id="loginBtn">입장</button>
+          </div>
+          <p id="loginMessage" class="message"></p>
+        </section>
+
+        <section id="dashboard" class="dashboard hidden">
+          <div class="summary-grid">
+            <article class="metric">
+              <span>보유 원화</span>
+              <strong id="moneyValue">0원</strong>
+            </article>
+            <article class="metric">
+              <span>캐시</span>
+              <strong id="cashValue">0캐시</strong>
+            </article>
+            <article class="metric">
+              <span>평가액</span>
+              <strong id="assetValue">0원</strong>
+            </article>
+            <article class="metric">
+              <span>가격 갱신</span>
+              <strong>5초마다 실시간</strong>
+            </article>
+          </div>
+
+          <section class="panel trade-panel">
+            <div class="panel-head">
+              <h2>거래</h2>
+              <div class="segmented">
+                <button id="buyMode" class="active">매수</button>
+                <button id="sellMode">매도</button>
+              </div>
+            </div>
+            <div class="trade-grid">
+              <label>종목
+                <select id="stockSelect"></select>
+              </label>
+              <label>수량
+                <input id="quantityInput" type="number" min="1" step="1" value="1" />
+              </label>
+              <button id="tradeBtn">주문</button>
+            </div>
+            <p id="tradeMessage" class="message"></p>
+          </section>
+
+          <section class="content-grid">
+            <article class="panel market-panel">
+              <div class="panel-head">
+                <h2>종목 100</h2>
+                <input id="stockSearch" placeholder="종목명 또는 코드" />
+              </div>
+              <div id="stockList" class="stock-list"></div>
+            </article>
+
+            <article class="panel portfolio-panel">
+              <h2>내 보유 종목</h2>
+              <div id="holdingList" class="compact-list"></div>
+              <div class="cash-exchange">
+                <h3>캐시 교환</h3>
+                <div class="inline-form">
+                  <input id="cashWonInput" type="number" min="5000" step="5000" value="5000" />
+                  <button id="exchangeBtn">5,000원 = 1캐시</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="panel news-panel">
+              <h2>자동 뉴스</h2>
+              <div id="newsList" class="news-list"></div>
+            </article>
+
+            <article class="panel rank-panel">
+              <h2>돈 순위 Top 10</h2>
+              <div id="rankList" class="compact-list"></div>
+            </article>
+          </section>
+
+          <section id="adminPanel" class="panel admin-panel hidden">
+            <h2>관리자</h2>
+            <div class="admin-grid">
+              <div>
+                <h3>유저 금액/캐시 조정</h3>
+                <label>닉네임 <input id="adminNickname" placeholder="닉네임" /></label>
+                <label>돈 변화량 <input id="adminMoneyDelta" type="number" value="0" /></label>
+                <label>캐시 변화량 <input id="adminCashDelta" type="number" value="0" /></label>
+                <button id="adminAdjustBtn">적용</button>
+              </div>
+              <div>
+                <h3>12시간 후 상장 예약</h3>
+                <label>종목 코드 <input id="listingSymbol" placeholder="NEW001" maxlength="12" /></label>
+                <label>종목명 <input id="listingName" placeholder="새로운회사" /></label>
+                <label>상장가 <input id="listingPrice" type="number" min="10" value="10000" /></label>
+                <button id="listingBtn">상장 뉴스 내보내기</button>
+              </div>
+              <div>
+                <h3>상장폐지</h3>
+                <label>종목 코드 <input id="delistSymbol" placeholder="GAL001" maxlength="12" /></label>
+                <button id="delistBtn" class="danger">상장폐지</button>
+              </div>
+            </div>
+            <p id="adminMessage" class="message"></p>
+          </section>
+        </section>
+      </main>
+    </div>
+    <script src="./app.js"></script>
+  </body>
+</html>
